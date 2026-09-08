@@ -1,0 +1,323 @@
+{
+    "Context": {
+        "TaskConfiguration": {
+            "TaskName": "neuroevolution",
+            "MaxTimeToRunTask": 600,
+            "TimeUnit": "seconds",
+            "Scenario": {
+                "maxGeneration": 50,
+                "mazeSeed": 42
+            },
+            "Objectives": {
+                "fitness": {
+                    "Name": "fitness",
+                    "DataType": "float",
+                    "Minimization": false,
+                    "MinExpectedValue": 0,
+                    "MaxExpectedValue": 100000
+                }
+            }
+        },
+        "SearchSpace": {
+            "population": {
+                "Lower": 64,
+                "Upper": 4096,
+                "Default": 2048,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "maxAgentSpeed": {
+                "Lower": 0.0,
+                "Upper": 0.02,
+                "Default": 0.005,
+                "Type": "FloatHyperparameter",
+                "Level": 0
+            },
+            "maxAgentTurn": {
+                "Lower": 0.0,
+                "Upper": 1.0,
+                "Default": 0.25,
+                "Type": "FloatHyperparameter",
+                "Level": 0
+            },
+            "pointSensorDistance": {
+                "Lower": 0.0,
+                "Upper": 0.2,
+                "Default": 0.075,
+                "Type": "FloatHyperparameter",
+                "Level": 0
+            },
+            "raySensorDistance": {
+                "Lower": 0.0,
+                "Upper": 1.0,
+                "Default": 0.2,
+                "Type": "FloatHyperparameter",
+                "Level": 0
+            },
+            "randomGen0ConnectionSize": {
+                "Lower": 0,
+                "Upper": 1,
+                "Default": 0,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "maxGen0ConnectionSize": {
+                "Lower": 2,
+                "Upper": 20,
+                "Default": 2,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "stepsPerGeneration": {
+                "Lower": 100,
+                "Upper": 3000,
+                "Default": 1500,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+
+            "hiddenNeuronActivationFunc": {
+                "HIdentity": {
+                    "Type": "Category"
+                },
+                "HTanh": {
+                    "Type": "Category"
+                },
+                "HRelu": {
+                    "Type": "Category"
+                },
+                "Categories": [
+                    "Context.SearchSpace.hiddenNeuronActivationFunc.HIdentity",
+                    "Context.SearchSpace.hiddenNeuronActivationFunc.HTanh",
+                    "Context.SearchSpace.hiddenNeuronActivationFunc.HRelu"
+                ],
+                "Default": "Context.SearchSpace.hiddenNeuronActivationFunc.HTanh",
+                "Type": "NominalHyperparameter",
+                "Level": 0
+            },
+            "outputNeuronActivationFunc": {
+                "OIdentity": {
+                    "Type": "Category"
+                },
+                "OTanh": {
+                    "Type": "Category"
+                },
+                "ORelu": {
+                    "Type": "Category"
+                },
+                "Categories": [
+                    "Context.SearchSpace.outputNeuronActivationFunc.OIdentity",
+                    "Context.SearchSpace.outputNeuronActivationFunc.OTanh",
+                    "Context.SearchSpace.outputNeuronActivationFunc.ORelu"
+                ],
+                "Default": "Context.SearchSpace.outputNeuronActivationFunc.OTanh",
+                "Type": "NominalHyperparameter",
+                "Level": 0
+            },
+            "stopAgentIfReachGoal": {
+                "Lower": 0,
+                "Upper": 1,
+                "Default": 1,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "evalReachGoal": {
+                "Lower": 0,
+                "Upper": 50000,
+                "Default": 50000,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "evalDistanceFromGoal": {
+                "Lower": 0,
+                "Upper": 3000,
+                "Default": 1000,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "evalRelativeDistanceFromGoal": {
+                "Lower": 0,
+                "Upper": 3000,
+                "Default": 1000,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "evalTimeToReachGoal": {
+                "Lower": 0,
+                "Upper": 3000,
+                "Default": 300,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "evalGroundsCovered": {
+                "Lower": 0,
+                "Upper": 500,
+                "Default": 0,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "evalNumberOfNodes": {
+                "Lower": 0,
+                "Upper": 500,
+                "Default": 0,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "evalDistanceTraveled": {
+                "Lower": 0,
+                "Upper": 1000,
+                "Default": 100,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "runSelectionAndReproduction": {
+                "Lower": 0,
+                "Upper": 1,
+                "Default": 1,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "selectTopSurvivors": {
+                "Lower": 2,
+                "Upper": 2048,
+                "Default": 400,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "selectFromAllSpawnPoints": {
+                "Lower": 0,
+                "Upper": 1,
+                "Default": 1,
+                "Type": "IntegerHyperparameter",
+                "Level": 0
+            },
+            "crossoverRate": {
+                "Lower": 0.0,
+                "Upper": 1.0,
+                "Default": 0.05,
+                "Type": "FloatHyperparameter",
+                "Level": 0
+            },
+            "mutateConnWeightRate": {
+                "Lower": 0.0,
+                "Upper": 1.0,
+                "Default": 0.05,
+                "Type": "FloatHyperparameter",
+                "Level": 0
+            },
+            "mutateAddConnRate": {
+                "Lower": 0.0,
+                "Upper": 1.0,
+                "Default": 0.05,
+                "Type": "FloatHyperparameter",
+                "Level": 0
+            },
+            "mutateAddNeuronRate": {
+                "Lower": 0.0,
+                "Upper": 1.0,
+                "Default": 0.05,
+                "Type": "FloatHyperparameter",
+                "Level": 0
+            },
+            "mutateRemoveConnRate": {
+                "Lower": 0.0,
+                "Upper": 1.0,
+                "Default": 0.05,
+                "Type": "FloatHyperparameter",
+                "Level": 0
+            },
+            "Structure": {
+                "Flat": {}
+            }
+        }
+    },
+    "ConfigurationSelection": {
+        "SamplingStrategy": {
+            "Sobol": {
+                "Seed": 1,
+                "Type": "sobol"
+            }
+        },
+        "Predictor": {
+            "WindowSize": 1.0,
+            "Model": {
+                "Surrogate": {
+                    "ConfigurationTransformers": {
+                        "NominalTransformer": {
+                            "BinaryEncoder": {
+                                "Type": "binary_transformer",
+                                "Class": "brise.BinaryEncoder"
+                            }
+                        }
+                    },
+                    "Instance": {
+                        // "LinearRegression": {
+                        //     "MultiObjective": false,
+                        //     "Type": "sklearn_model_wrapper",
+                        //     "Class": "sklearn.linear_model.LinearRegression"
+                        // },
+                        "TreeParzenEstimator": {
+                            "MultiObjective": false,
+                            "Parameters": {
+                                "top_n_percent": 33,
+                                "random_fraction": 0.1,
+                                "min_bandwidth": 0.7
+                                },
+                            "Type": "tree_parzen_estimator"
+                    }
+                    
+    }
+                },
+                "Optimizer": {
+                    "Instance": {
+                        "RandomSearch": {
+                            "SamplingSize": 1000,
+                            "MultiObjective": true,
+                            "Type": "random_search"
+                        }
+                    }
+                },
+                "Validator": {
+                    "ExternalValidator": {
+                        "MockValidator": {
+                            "Type": "mock_validator"
+                        }
+                    }
+                },
+                "CandidateSelector": {
+                    "BestMultiPointProposal": {
+                        "NumberOfPoints": 1,
+                        "Type": "best_multi_point"
+                    }
+                }
+            }
+        }
+    },
+    "RepetitionManager": {
+        "MaxFailedTasksPerConfiguration": 1,
+        "Instance": {
+            "QuantityBased": {
+                "MaxTasksPerConfiguration": 1,
+                "Type": "quantity_based"
+            }
+        }
+    },
+    "StopCondition": {
+        "Instance": {
+            "QuantityBasedSC": {
+                "Parameters": {
+                    "MaxConfigs": 100
+                },
+                "Type": "quantity_based",
+                "Name": "Q"
+            }
+        },
+        "StopConditionTriggerLogic": {
+            "Expression": "Q",
+            "InspectionParameters": {
+                "RepetitionPeriod": 1,
+                "TimeUnit": "seconds"
+            }
+        }
+    }
+}

@@ -1,0 +1,2 @@
+spearman_search_index_vs_fitness,p_value,first_half_median,second_half_median,second_minus_first_median,best_first_half,best_second_half,model_guided_count,sampled_count
+0.34113252831320784,7.685527493883993e-07,75060.1875,77807.1953125,2747.0078125,87117.625,88866.78125,134,66
