@@ -1,7 +1,6 @@
-from typing import Dict, List, Tuple
-
-import numpy as np
+from typing import Tuple, Dict, List
 import pandas as pd
+import numpy as np
 import pygmo as pg
 
 from core_entities.search_space import CategoricalHyperparameter, IntegerHyperparameter, NumericHyperparameter
@@ -14,16 +13,11 @@ from core_entities.objectives import Objectives
 FORCE_BOUNDS_ALGORITHMS = frozenset({"cmaes", "xnes"})
 
 
-
 class MOEA(Optimizer):
     def __init__(self, optimizer_description: Dict, region: Tuple, objectives: Objectives):
         super().__init__(optimizer_description, region, objectives)
-        self.generations = optimizer_description["Instance"][self.feature_name][
-            "Generations"
-        ]
-        self.pop_size = optimizer_description["Instance"][self.feature_name][
-            "PopulationSize"
-        ]
+        self.generations = optimizer_description["Instance"][self.feature_name]["Generations"]
+        self.pop_size = optimizer_description["Instance"][self.feature_name]["PopulationSize"]
         self.algorithms = []
         for a in optimizer_description["Instance"][self.feature_name]["Algorithms"]:
             self.algorithms.append(a.lower())
@@ -31,7 +25,6 @@ class MOEA(Optimizer):
         # transform and get boundaries
         self.bounds: Tuple[List, List] = ([], [])
         self.params: List[str] = []
-
         self.masked_params: Dict[str: Tuple[float, int]] = {}  # if lower bound == upper bound nsga2 and moead don't work
         # bounds/params/masked_params are (re)built per optimize() call
 
@@ -42,7 +35,6 @@ class MOEA(Optimizer):
         bounds: Tuple[List, List] = ([], [])
         params: List[str] = []
         masked_params: Dict[str: Tuple[float, int]] = {}
-
 
         i = 0  # number of masked parameters within the region influencing indexing of subsequent masked parameters
         for hp in self.region:
@@ -56,7 +48,7 @@ class MOEA(Optimizer):
                 lower_hp = pd.DataFrame([lower], columns=[hp.name])
                 upper = hp.transform(1)
                 upper_hp = pd.DataFrame([upper], columns=[hp.name])
-                hps = pd.merge(lower_hp, upper_hp, how="outer")
+                hps = pd.merge(lower_hp, upper_hp, how='outer')
 
                 transformed_hps = self._transform_configuration(hps)
 
@@ -73,14 +65,10 @@ class MOEA(Optimizer):
                     if transformed_variants.empty:
                         transformed_variants = transformed_variant
                     else:
-                        transformed_variants = pd.concat(
-                            [transformed_variants, transformed_variant]
-                        )
+                        transformed_variants = pd.concat([transformed_variants, transformed_variant])
                 for c in transformed_variants.columns:
                     if min(transformed_variants[c]) == max(transformed_variants[c]):
-
                         masked_params[c] = tuple([min(transformed_variants[c]), len(params) + i])
-
                         i += 1
                         continue
                     bounds[0].append(min(transformed_variants[c]))
@@ -109,9 +97,7 @@ class MOEA(Optimizer):
         for p, val_ind in self.masked_params.items():
             optimized_features.insert(loc=val_ind[1], column=p, value=val_ind[0])
 
-        optimized_features = self._inverse_transform_configuration(
-            optimized_features
-        )  # inverse transform
+        optimized_features = self._inverse_transform_configuration(optimized_features)  # inverse transform
 
         result = optimized_features.join(optimized_labels)
         return self._rank_candidates(result, problem.criteria)
@@ -120,8 +106,9 @@ class MOEA(Optimizer):
         """
         A custom Pygmo problem, where the surrogate is utilized to evaluate the objective function.
         """
-
-        def __init__(self, optimizer, surrogate: Surrogate):
+        def __init__(self,
+                     optimizer,
+                     surrogate: Surrogate):
             self._surrogate = surrogate
             self._optimizer: MOEA = optimizer
             self._bounds = self._optimizer.bounds
