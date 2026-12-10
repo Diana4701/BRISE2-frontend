@@ -36,6 +36,7 @@ from configuration_selection.model.value_transformer.acquisition_function_abs im
 from core_entities.objectives import Criterion, Objectives
 
 
+
 class TpeEi(AcquisitionFunction):
     def __init__(self, value_transformer_description: Dict, objectives: Objectives):
         super().__init__(value_transformer_description, objectives)
@@ -54,9 +55,13 @@ class TpeEi(AcquisitionFunction):
             if "probability_bad" in name:
                 bad = objective_function_values[name].to_numpy(dtype=float)
         if good is None or bad is None:
-            raise ValueError("Check Tree Parzen Estimator implementation for output columns!")
+            raise ValueError(
+                "Check Tree Parzen Estimator implementation for output columns!"
+            )
 
         ratio = good / bad  # the higher, the better, whatever the direction of the objective
+
+        ratio = bad / good
 
         # Applies if prediction is infinity.
         # right now, this happens because a KDE does not contain all values for a categorical parameter
