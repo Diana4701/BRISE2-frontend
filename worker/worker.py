@@ -1,5 +1,5 @@
 import logging
-
+import csv, os, time
 
 def test(task: dict):
     import random
@@ -642,6 +642,104 @@ def neuroevolution(task: dict):
             f"{task.get('parameters', 'N/A')}: {error}"
         )
         return {"fitness": 0}
+
+def _format(v):
+    if isinstance(v, float):
+        return f"{v:.4f}".replace(".", ",")
+    return v
+
+def _append_log(spawn_point, run, params, metrics, score):
+    new_file = not os.path.exists(LOG_PATH)
+    row = {"timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+           "spawnPoint": spawn_point, "run": run,
+           **params, **metrics, "score": score}
+    row = {k: _format(v) for k, v in row.items()}
+
+    with open(LOG_PATH, "a", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDS, delimiter=";", extrasaction="ignore")
+        if new_file:
+            writer.writeheader()
+        writer.writerow(row)
+ros_client = None
+
+def _get_ros_client():
+    import roslibpy
+    global ros_client
+
+    if ros_client is None or not ros_client.is_connected:
+            ros_client = roslibpy.Ros(host='localhost', port=9090)
+            ros_client.run()
+    print('Is ROS connected?', ros_client.is_connected)
+    return ros_client
+
+
+
+def neuroevolution_online(task: dict):
+    """
+    BRISE worker function for Unity neuroevolution online parameter tuning.
+
+    Flow:
+    1. Send parameters to the running Unity simulation (/na_params)
+    2. Launch Unity headless build via subprocess
+    3. Unity reads config, runs simulation, publisher sends metrics of the next generation 
+    4. Worker returns a score to BRISE
+    """
+    import json
+    import roslibpy
+    import time
+    import threading
+
+
+    params = task["parameters"]
+    generation_id = task["task_id"]
+
+    print("incoming params: ", params)
+   
+    
+    client = _get_ros_client()
+
+    # wait() is blocked until flag is set by on_metrics()
+    received = threading.Event()
+    result = {}
+
+    # callback: roslibpy calls when a message arrives on /na_metrics 
+    # stores delivered (from a unity generation) metrics in result and sets received
+    def on_metrics(msg):
+        data = json.loads(msg["data"])
+        if data.get("generationId") != generation_id:
+            return
+        result["metrics"] = data
+        received.set()
+
+    listener = roslibpy.Topic(client, "/na_metrics", "std_msgs/msg/String")
+    listener.subscribe(on_metrics)
+
+    talker = roslibpy.Topic(client, "/na_params", "std_msgs/msg/String")
+    talker.advertise()
+    time.sleep(1)
+    # send id of current generation to the optimizer
+    talker.publish(roslibpy.Message({"data": json.dumps({**params, "generationId": generation_id })}))
+    print("sent to /na_params")
+
+    # waiting for the received flag 
+    ok = received.wait(timeout=task.get("time_for_run", 600)) 
+    listener.unsubscribe()
+    talker.unadvertise()
+
+    if not ok:
+        print("Timeput: no metrics received")
+        return {"fitness": 0}
+
+    metrics = result["metrics"]
+    print("received:", metrics)
+    score = metrics["successRate"]
+    # call the recording function
+    scenario = task.get("Scenario", {})
+    try:
+        _append_log(scenario.get("spawnPoint", "?"), scenario.get("run", "?"), params, metrics, score)
+    except Exception as e:
+        print("CSV logging failed:", e)
+    return {"fitness": score, "parameter_control_info": metrics}
 
 
 def neuroevolution_2(task: dict):

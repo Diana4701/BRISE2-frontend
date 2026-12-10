@@ -4,6 +4,7 @@ import os
 import threading
 import time
 
+import platform
 import pika
 import pika.exceptions
 from worker_tools.reflective_worker_method_import import (
@@ -69,7 +70,7 @@ class WorkerMainThread(threading.Thread):
                     'id_measurement': task["id_measurement"],
                     'task_result': {
                         'task id': task["task_id"],
-                        'worker': f"{os.uname()[1]}",
+                        'worker': f"{platform.node()}",
                         'evaluation_time': evaluation_time,
                         'result': result_from_worker
                     }
