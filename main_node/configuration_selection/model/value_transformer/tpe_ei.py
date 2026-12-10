@@ -28,11 +28,13 @@
 # OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 # OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-import pandas as pd
-import numpy as np
 from typing import Dict
 
-from configuration_selection.model.value_transformer.acquisition_function_abs import AcquisitionFunction
+import numpy as np
+import pandas as pd
+from configuration_selection.model.value_transformer.acquisition_function_abs import (
+    AcquisitionFunction,
+)
 
 
 class TpeEi(AcquisitionFunction):
@@ -52,12 +54,16 @@ class TpeEi(AcquisitionFunction):
             if "probability_bad" in name:
                 bad = objective_function_values[name][0]
         if good is None or bad is None:
-            raise ValueError("Check Tree Parzen Estimator implementation for output columns!")
+            raise ValueError(
+                "Check Tree Parzen Estimator implementation for output columns!"
+            )
 
         if self.is_minimization:
             ratio = bad / good
         else:
             ratio = good / bad
+
+        ratio = bad / good
 
         # Applies if prediction is infinity.
         if not np.isfinite(ratio):

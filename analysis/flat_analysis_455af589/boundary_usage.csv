@@ -1,0 +1,10 @@
+parameter,observed_minimum,observed_maximum,top10_at_observed_minimum,top10_at_observed_maximum
+crossoverRate,0.0,1.0,0,4
+maxAgentSpeed,0.001,0.02,0,4
+maxAgentTurn,0.01,1.0,0,6
+mutateAddConnRate,0.0,1.0,0,5
+mutateAddNeuronRate,0.0,1.0,0,9
+mutateConnWeightRate,0.0,1.0,8,0
+mutateRemoveConnRate,0.0,1.0,13,0
+pointSensorDistance,0.01,0.2,0,11
+raySensorDistance,0.01,1.0,10,0

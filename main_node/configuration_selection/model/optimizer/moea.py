@@ -1,20 +1,22 @@
-from typing import Tuple, Dict, List
-import pandas as pd
+from typing import Dict, List, Tuple
+
 import numpy as np
+import pandas as pd
 import pygmo as pg
-
-from core_entities.search_space import NumericHyperparameter
-from core_entities.search_space import CategoricalHyperparameter
-
 from configuration_selection.model.optimizer.optimizer_abs import Optimizer
 from configuration_selection.model.surrogate.surrogate_abs import Surrogate
+from core_entities.search_space import CategoricalHyperparameter, NumericHyperparameter
 
 
 class MOEA(Optimizer):
     def __init__(self, optimizer_description: Dict, region: Tuple, objectives: Dict):
         super().__init__(optimizer_description, region, objectives)
-        self.generations = optimizer_description["Instance"][self.feature_name]["Generations"]
-        self.pop_size = optimizer_description["Instance"][self.feature_name]["PopulationSize"]
+        self.generations = optimizer_description["Instance"][self.feature_name][
+            "Generations"
+        ]
+        self.pop_size = optimizer_description["Instance"][self.feature_name][
+            "PopulationSize"
+        ]
         self.algorithms = []
         for a in optimizer_description["Instance"][self.feature_name]["Algorithms"]:
             self.algorithms.append(a.lower())
@@ -22,7 +24,9 @@ class MOEA(Optimizer):
         # transform and get boundaries
         self.bounds: Tuple[List, List] = ([], [])
         self.params: List[str] = []
-        self.masked_params: Dict[str: Tuple[float, int]] = {}  # if lower bound == upper bound nsga2 and moead don't work
+        self.masked_params: Dict[
+            str : Tuple[float, int]
+        ] = {}  # if lower bound == upper bound nsga2 and moead don't work
 
         i = 0  # number of masked parameters within the region influencing indexing of subsequent masked parameters
         for hp in region:
@@ -31,7 +35,7 @@ class MOEA(Optimizer):
                 lower_hp = pd.DataFrame([lower], columns=[hp.name])
                 upper = hp.transform(1)
                 upper_hp = pd.DataFrame([upper], columns=[hp.name])
-                hps = pd.merge(lower_hp, upper_hp, how='outer')
+                hps = pd.merge(lower_hp, upper_hp, how="outer")
 
                 transformed_hps = self._transform_configuration(hps)
 
@@ -48,10 +52,14 @@ class MOEA(Optimizer):
                     if transformed_variants.empty:
                         transformed_variants = transformed_variant
                     else:
-                        transformed_variants = pd.concat([transformed_variants, transformed_variant])
+                        transformed_variants = pd.concat(
+                            [transformed_variants, transformed_variant]
+                        )
                 for c in transformed_variants.columns:
                     if min(transformed_variants[c]) == max(transformed_variants[c]):
-                        self.masked_params[c] = tuple([min(transformed_variants[c]), len(self.params) + i])
+                        self.masked_params[c] = tuple(
+                            [min(transformed_variants[c]), len(self.params) + i]
+                        )
                         i += 1
                         continue
                     self.bounds[0].append(min(transformed_variants[c]))
@@ -62,19 +70,26 @@ class MOEA(Optimizer):
         problem = self._PygmoProblem(optimizer=self, surrogate=surrogate)
         population = pg.population(problem, self.pop_size)
         for algo_name in self.algorithms:
-            algo = pg.algorithm(getattr(pg, algo_name)(gen=self.generations))
+            kwargs = {"gen": self.generations}
+            if algo_name == "cmaes":
+                kwargs["force_bounds"] = True
+            algo = pg.algorithm(getattr(pg, algo_name)(**kwargs))
             population = algo.evolve(population)
 
         optimized_features = pd.DataFrame(population.get_x(), columns=self.params)
         if surrogate.scalarized:
             optimized_labels = pd.DataFrame(population.get_f(), columns=["Y"])
         else:
-            optimized_labels = pd.DataFrame(population.get_f(), columns=list(self.objectives.keys()))
+            optimized_labels = pd.DataFrame(
+                population.get_f(), columns=list(self.objectives.keys())
+            )
 
         for p, val_ind in self.masked_params.items():
             optimized_features.insert(loc=val_ind[1], column=p, value=val_ind[0])
 
-        optimized_features = self._inverse_transform_configuration(optimized_features)  # inverse transform
+        optimized_features = self._inverse_transform_configuration(
+            optimized_features
+        )  # inverse transform
 
         result = optimized_features.join(optimized_labels)
         return result
@@ -83,16 +98,16 @@ class MOEA(Optimizer):
         """
         A custom Pygmo problem, where the surrogate is utilized to evaluate the objective function.
         """
-        def __init__(self,
-                     optimizer,
-                     surrogate: Surrogate):
+
+        def __init__(self, optimizer, surrogate: Surrogate):
             self._surrogate = surrogate
             self._optimizer: MOEA = optimizer
             self._bounds = self._optimizer.bounds
             self._objectives = self._optimizer.objectives
             self._params = self._optimizer.params
             self._transform_surrogate, self._inverse_transform_optimizer = (
-                self._optimizer._resolve_configuration_transformers(surrogate))
+                self._optimizer._resolve_configuration_transformers(surrogate)
+            )
 
         def fitness(self, x):
             temp_params = self._params.copy()

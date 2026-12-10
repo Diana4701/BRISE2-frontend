@@ -1,0 +1,11 @@
+search_index,mode,hidden_activation,output_activation,fitness
+103,Shared,STanh,STanh,84519.4921875
+156,Separate,HTanh,OTanh,83630.359375
+23,Shared,STanh,STanh,81850.171875
+6,Shared,STanh,STanh,81837.0546875
+101,Shared,STanh,STanh,80891.875
+196,Separate,HIdentity,OTanh,80720.7421875
+37,Separate,HIdentity,OTanh,80662.3046875
+3,Shared,STanh,STanh,80562.59375
+5,Separate,HIdentity,OIdentity,80477.1640625
+56,Shared,STanh,STanh,80447.8984375
